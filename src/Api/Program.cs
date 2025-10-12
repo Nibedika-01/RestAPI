@@ -10,19 +10,21 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenLocalhost(5195); // Bind to http://localhost:5195
+    // Bind to http://localhost:5195
+    options.ListenLocalhost(5195);
 });
 
 // Add services to the container
 builder.Services.AddControllers();
 
-
-// DbContext
+// Register AppDbContext with SQL Server
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+);
 
 // Repositories and Services
-builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>)); // Generic repository
+builder.Services.AddScoped<IUserRepository, UserRepository>(); // User-specific repository
 builder.Services.AddScoped<IAuthService>(sp =>
     new AuthService(
         sp.GetRequiredService<IUserRepository>(),

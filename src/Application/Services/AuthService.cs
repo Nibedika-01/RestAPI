@@ -43,8 +43,11 @@ public class AuthService : IAuthService
     public async Task<string> LoginAsync(LoginDto loginDto)
     {
         var user = await _userRepository.GetByEmailAsync(loginDto.Email);
-        if (user == null || !BCrypt.Net.BCrypt.Verify(loginDto.Password, user.PasswordHash))
-            throw new Exception("Invalid credentials");
+        if (user == null)
+            throw new Exception("Email not found");
+
+        if (!BCrypt.Net.BCrypt.Verify(loginDto.Password, user.PasswordHash))
+            throw new Exception("Password is incorrect");
 
         var claims = new[]
         {

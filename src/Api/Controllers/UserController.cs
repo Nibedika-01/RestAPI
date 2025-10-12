@@ -30,7 +30,10 @@ public class UserController : ControllerBase
     public async Task<IActionResult> GetById(int id)
     {
         var user = await _userRepository.GetByIdAsync(id);
-        if (user == null) return NotFound();
+        if (user == null)
+        {
+            return NotFound();
+        }
         return Ok(user);
     }
 
@@ -53,7 +56,7 @@ public class UserController : ControllerBase
         user.Email = updateDto.Email;
 
         await _userRepository.UpdateAsync(user);
-        return NoContent();
+        return Ok(user);
     }
 
     [HttpDelete("{id}")] //api/user/{id}
@@ -64,7 +67,7 @@ public class UserController : ControllerBase
             return NotFound();
 
         await _userRepository.DeleteAsync(id);
-        return NoContent();
+        return Ok($"User with ID {id} deleted successfully");
     }
 
     [HttpGet("dashboard")]

@@ -5,54 +5,53 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repositories;
 
-public class UserRepository : IUserRepository
+// User-specific repository implementing IUserRepository
+public class UserRepository : Repository<User>, IUserRepository
 {
-    private readonly AppDbContext _context;
-
-    public UserRepository(AppDbContext context)
+    // Constructor with dependency injection
+    public UserRepository(AppDbContext context) : base(context)
     {
-        _context = context;
     }
 
+    // Retrieve a user by ID
     public async Task<User?> GetByIdAsync(int id)
     {
-        return await _context.Users.FindAsync(id);
+        return await base.GetByIdAsync(id);
     }
 
+    // Retrieve a user by username
     public async Task<User?> GetByUsernameAsync(string username)
     {
-        return await _context.Users.FirstOrDefaultAsync(u => u.Username == username);
+        return (await FindAsync(u => u.Username == username)).FirstOrDefault();
     }
 
+    // Retrieve a user by email - Returns null if not found (important for registration check)
     public async Task<User?> GetByEmailAsync(string email)
     {
-        return await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+        return (await FindAsync(u => u.Email == email)).FirstOrDefault();
     }
 
+    // Add a new user
     public async Task AddAsync(User user)
     {
-        _context.Users.Add(user);
-        await _context.SaveChangesAsync();
+        await base.AddAsync(user);
     }
 
+    // Update an existing user
     public async Task UpdateAsync(User user)
     {
-        _context.Users.Update(user);
-        await _context.SaveChangesAsync();
+        await base.UpdateAsync(user);
     }
 
+    // Delete a user by ID
     public async Task DeleteAsync(int id)
     {
-        var user = await GetByIdAsync(id);
-        if (user != null)
-        {
-            _context.Users.Remove(user);
-            await _context.SaveChangesAsync();
-        }
+        await base.DeleteAsync(id);
     }
 
+    // Retrieve all users
     public async Task<IEnumerable<User>> GetAllAsync()
     {
-        return await _context.Users.ToListAsync();
+        return await base.GetAllAsync();
     }
 }
